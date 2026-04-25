@@ -30,8 +30,10 @@ function ShoppingOrders() {
   }
 
   useEffect(() => {
-    dispatch(getAllOrdersByUserId(user?.id));
-  }, [dispatch]);
+    if (user?._id) {
+      dispatch(getAllOrdersByUserId(user._id));
+    }
+  }, [dispatch, user?._id]);
 
   useEffect(() => {
     if (orderDetails !== null) setOpenDetailsDialog(true);
@@ -60,9 +62,9 @@ function ShoppingOrders() {
           <TableBody>
             {orderList && orderList.length > 0
               ? orderList.map((orderItem) => (
-                <TableRow>
+                <TableRow key={orderItem?._id}>
                   <TableCell>{orderItem?._id}</TableCell>
-                  <TableCell>{orderItem?.orderDate.split("T")[0]}</TableCell>
+                  <TableCell>{orderItem?.orderDate?.split("T")[0]}</TableCell>
                   <TableCell>
                     <Badge
                       className={`py-1 px-3 ${orderItem?.orderStatus === "confirmed"

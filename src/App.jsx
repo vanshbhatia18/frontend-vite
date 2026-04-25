@@ -32,18 +32,16 @@ function App() {
 
   useEffect(() => {
     if (!user) {
-
       dispatch(checkAuth());
     }
-
-  }, [dispatch]);
+  }, [dispatch, user]);
 
   if (isLoading) return <Skeleton className="w-[800] bg-black h-[600px]" />;
 
 
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white">
+    <div className="flex min-h-screen flex-col overflow-hidden bg-background">
       <Routes>
         <Route
           path="/"

@@ -19,12 +19,7 @@ import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
-import {
-
-  ChevronLeftIcon,
-  ChevronRightIcon,
-
-} from "lucide-react";
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, SparklesIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -126,10 +121,53 @@ function ShoppingHome() {
   }, [dispatch]);
 
   return (
-    <div className="flex flex-col min-h-screen">
-
-      {/* Top Hero Banner */}
-      <div className="relative w-full h-[600px] overflow-hidden">
+    <div className="flex min-h-screen flex-col">
+      <section className="relative overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(15,23,42,0.12),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(244,63,94,0.12),_transparent_28%)]" />
+        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div className="space-y-7 py-8 lg:py-16">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur">
+              <SparklesIcon className="h-4 w-4 text-rose-500" />
+              New season essentials are live
+            </div>
+            <div className="space-y-4">
+              <h1 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+                Build a sharper wardrobe with everyday premium picks.
+              </h1>
+              <p className="max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+                Discover curated fashion, clean silhouettes, and best-selling brands in one polished shopping experience.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button
+                onClick={() => navigate("/shop/listing")}
+                className="h-12 rounded-full bg-slate-950 px-7 text-base font-semibold text-white shadow-xl shadow-slate-900/20 hover:bg-slate-800"
+              >
+                Shop collection
+                <ArrowRightIcon className="ml-2 h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate("/shop/search")}
+                className="h-12 rounded-full border-slate-300 bg-white/80 px-7 text-base font-semibold text-slate-900 backdrop-blur hover:bg-white"
+              >
+                Search products
+              </Button>
+            </div>
+            <div className="grid max-w-lg grid-cols-3 gap-3">
+              {[
+                ["50+", "Curated styles"],
+                ["24h", "Fast checkout"],
+                ["Top", "Brand edits"],
+              ].map(([value, label]) => (
+                <div key={label} className="rounded-2xl border border-white/70 bg-white/70 p-4 shadow-sm backdrop-blur">
+                  <p className="text-2xl font-black text-slate-950">{value}</p>
+                  <p className="text-xs font-medium text-slate-500">{label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative h-[360px] overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-2xl shadow-slate-900/15 sm:h-[460px] lg:h-[560px]">
         <Swiper
           modules={[Autoplay, Pagination, Navigation]}
           spaceBetween={30}
@@ -139,33 +177,37 @@ function ShoppingHome() {
           navigation={true}
           loop={true}
         >
-          <SwiperSlide><img src={banner1} alt="Banner 1" /></SwiperSlide>
-          <SwiperSlide><img src={banner2} alt="Banner 2" /></SwiperSlide>
-          <SwiperSlide><img src={banner3} alt="Banner 3" /></SwiperSlide>
+          <SwiperSlide><img src={banner1} alt="Seasonal fashion banner" className="h-[360px] w-full object-cover sm:h-[460px] lg:h-[560px]" /></SwiperSlide>
+          <SwiperSlide><img src={banner2} alt="Curated style banner" className="h-[360px] w-full object-cover sm:h-[460px] lg:h-[560px]" /></SwiperSlide>
+          <SwiperSlide><img src={banner3} alt="Premium shopping banner" className="h-[360px] w-full object-cover sm:h-[460px] lg:h-[560px]" /></SwiperSlide>
         </Swiper>
-        {/* Carousel overlay on top if feature images exist */}
         {featureImageList && featureImageList.length > 0
           ? featureImageList.map((slide, index) => (
             <img
               src={slide?.image}
               key={index}
               className={`${index === currentSlide ? "opacity-100" : "opacity-0"
-                } absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-1000`}
+                } absolute left-0 top-0 h-full w-full object-cover transition-opacity duration-1000`}
               alt={`Featured Slide ${index + 1}`}
             />
           ))
           : null}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent p-8">
+          <p className="max-w-md text-2xl font-black text-white">Elevated looks for every plan on your calendar.</p>
+        </div>
         <Button
           variant="outline"
           size="icon"
           onClick={() =>
             setCurrentSlide(
               (prevSlide) =>
-                (prevSlide - 1 + featureImageList.length) %
-                featureImageList.length
+              featureImageList.length > 0
+                ? (prevSlide - 1 + featureImageList.length) %
+                  featureImageList.length
+                : prevSlide
             )
           }
-          className="absolute top-1/2 left-4 transform -translate-y-1/2 bg-white/80"
+          className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/80 shadow-lg backdrop-blur hover:bg-white"
         >
           <ChevronLeftIcon className="w-4 h-4" />
         </Button>
@@ -174,34 +216,44 @@ function ShoppingHome() {
           size="icon"
           onClick={() =>
             setCurrentSlide(
-              (prevSlide) => (prevSlide + 1) % featureImageList.length
+              (prevSlide) =>
+                featureImageList.length > 0
+                  ? (prevSlide + 1) % featureImageList.length
+                  : prevSlide
             )
           }
-          className="absolute top-1/2 right-4 transform -translate-y-1/2 bg-white/80"
+          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border-white/40 bg-white/80 shadow-lg backdrop-blur hover:bg-white"
         >
           <ChevronRightIcon className="w-4 h-4" />
         </Button>
-      </div>
+          </div>
+        </div>
+      </section>
 
-      {/* Shop by Category Section with Banner */}
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">
-            Shop by category
-          </h2>
+      <section className="px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.24em] text-rose-500">Explore edits</p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Shop by category</h2>
+            </div>
+            <p className="max-w-lg text-sm text-slate-500">Jump into the collections customers browse most often.</p>
+          </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
             {categories.map((categoryItem) => (
               <Card
                 key={categoryItem.id}
                 onClick={() =>
                   handleNavigateToListingPage(categoryItem, "category")
                 }
-                className="cursor-pointer hover:shadow-lg transition-shadow"
+                className="group cursor-pointer overflow-hidden rounded-3xl border-white/70 bg-white/85 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/10"
               >
-                <CardContent className="flex flex-col items-center justify-center p-6">
-                  <img src={categoryItem.icon} alt={categoryItem.label} />
-                  <span className="font-bold">{categoryItem.label}</span>
+                <CardContent className="flex min-h-40 flex-col items-center justify-center p-6">
+                  <div className="mb-4 rounded-2xl bg-slate-100 p-4 transition-transform duration-300 group-hover:scale-110">
+                    <img src={categoryItem.icon} alt={categoryItem.label} className="h-14 w-14 object-contain" />
+                  </div>
+                  <span className="font-bold text-slate-950">{categoryItem.label}</span>
                 </CardContent>
               </Card>
             ))}
@@ -209,20 +261,25 @@ function ShoppingHome() {
         </div>
       </section>
 
-      {/* Shop by Brand Section with Banner */}
-      <section className="py-12 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">Shop by Brand</h2>
+      <section className="px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl rounded-[2rem] border border-white/70 bg-slate-950 p-6 shadow-2xl shadow-slate-900/10 sm:p-8">
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.24em] text-rose-300">Designer lane</p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-white">Shop by brand</h2>
+            </div>
+            <p className="max-w-lg text-sm text-slate-300">Your favorite labels, organized for faster browsing.</p>
+          </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             {brandsWithIcon.map((brandItem) => (
               <Card
                 key={brandItem.id}
                 onClick={() => handleNavigateToListingPage(brandItem, "brand")}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
+                className="group cursor-pointer border-white/10 bg-white/10 text-white shadow-none backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:text-slate-950"
               >
-                <CardContent className="flex flex-col items-center justify-center p-6">
-                  <img src={brandItem.icon} className="mb-4 text-primary" />
+                <CardContent className="flex min-h-36 flex-col items-center justify-center p-6">
+                  <img src={brandItem.icon} alt={brandItem.label} className="mb-4 h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110" />
                   <span className="font-bold">{brandItem.label}</span>
                 </CardContent>
               </Card>
@@ -231,13 +288,19 @@ function ShoppingHome() {
         </div>
       </section>
 
-      {/* Feature Products Section */}
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center mb-8">
-            Feature Products
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <section className="px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.24em] text-rose-500">Best picks</p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Featured products</h2>
+            </div>
+            <Button variant="outline" className="rounded-full bg-white" onClick={() => navigate("/shop/listing")}>
+              View all products
+              <ArrowRightIcon className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {productList && productList.length > 0
               ? productList.map((productItem) => (
                 <ShoppingProductTile

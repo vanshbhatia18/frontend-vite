@@ -1,4 +1,4 @@
-import { FileIcon, UploadCloudIcon, XIcon } from "lucide-react";
+import { UploadCloudIcon, XIcon } from "lucide-react";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +10,6 @@ function ProductImageUpload({
   imageFile,
   setImageFile,
   imageLoadingState,
-  uploadedImageUrl,
   setUploadedImageUrl,
   setImageLoadingState,
   isEditMode,
@@ -51,7 +50,10 @@ function ProductImageUpload({
     }
   }
 
-  async function uploadImageToCloudinary() {
+  useEffect(() => {
+    async function uploadImageToCloudinary() {
+      if (imageFile === null) return;
+
     setImageLoadingState(true);
     const data = new FormData();
     data.append("productImage", imageFile);
@@ -64,11 +66,10 @@ function ProductImageUpload({
       setUploadedImageUrl(response.data.data.imageUrl);
       setImageLoadingState(false);
     }
-  }
+    }
 
-  useEffect(() => {
-    if (imageFile !== null) uploadImageToCloudinary();
-  }, [imageFile]);
+    uploadImageToCloudinary();
+  }, [imageFile, setImageLoadingState, setUploadedImageUrl]);
 
   return (
     <div
