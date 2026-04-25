@@ -32,11 +32,9 @@ function App() {
 
   useEffect(() => {
     if (!user) {
-
       dispatch(checkAuth());
     }
-
-  }, [dispatch]);
+  }, [dispatch, user]);
 
   if (isLoading) return <Skeleton className="w-[800] bg-black h-[600px]" />;
 

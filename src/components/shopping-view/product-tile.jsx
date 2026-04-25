@@ -2,8 +2,6 @@ import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { brandOptionsMap, categoryOptionsMap } from "@/config";
 import { Badge } from "../ui/badge";
-import { Star } from "lucide-react";
-import { useNavigate, Link } from "react-router-dom";
 
 function ShoppingProductTile({
   product,

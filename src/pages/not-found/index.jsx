@@ -1,5 +1,5 @@
 function NotFound() {
-  return <div>page doesn't exists</div>;
+  return <div>Page does not exist</div>;
 }
 
 export default NotFound;
