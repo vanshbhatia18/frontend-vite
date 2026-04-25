@@ -41,7 +41,7 @@ function App() {
 
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white">
+    <div className="flex min-h-screen flex-col overflow-hidden bg-background">
       <Routes>
         <Route
           path="/"

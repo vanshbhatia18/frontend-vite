@@ -41,9 +41,11 @@ function MenuItems({ setOpen }) {
             navigate(menuItem.path);
             setOpen ? setOpen(false) : null;
           }}
-          className="flex cursor-pointer text-xl items-center gap-2 rounded-md px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-950"
         >
-          {menuItem.icon}
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+            {menuItem.icon}
+          </span>
           <span>{menuItem.label}</span>
         </div>
       ))}
@@ -59,23 +61,30 @@ function AdminSideBar({ open, setOpen }) {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-64">
           <div className="flex flex-col h-full">
-            <SheetHeader className="border-b">
-              <SheetTitle className="flex gap-2 mt-5 mb-5">
-                <ChartNoAxesCombined size={30} />
-                <h1 className="text-2xl font-extrabold">Admin Panel</h1>
+            <SheetHeader className="border-b pb-5">
+              <SheetTitle className="flex gap-3 mt-5 items-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 text-white">
+                  <ChartNoAxesCombined size={24} />
+                </span>
+                <h1 className="text-xl font-extrabold">Admin Panel</h1>
               </SheetTitle>
             </SheetHeader>
             <MenuItems setOpen={setOpen} />
           </div>
         </SheetContent>
       </Sheet>
-      <aside className="hidden w-64 flex-col border-r bg-background p-6 lg:flex">
+      <aside className="hidden w-72 flex-col border-r border-slate-200/80 bg-white/90 p-6 shadow-sm lg:flex">
         <div
           onClick={() => navigate("/admin/dashboard")}
-          className="flex cursor-pointer items-center gap-2"
+          className="flex cursor-pointer items-center gap-3"
         >
-          <ChartNoAxesCombined size={30} />
-          <h1 className="text-2xl font-extrabold">Admin Panel</h1>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-lg shadow-slate-950/20">
+            <ChartNoAxesCombined size={26} />
+          </span>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight">Admin Panel</h1>
+            <p className="text-xs font-medium text-slate-500">Store operations</p>
+          </div>
         </div>
         <MenuItems />
       </aside>
