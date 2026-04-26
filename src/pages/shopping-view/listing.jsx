@@ -37,6 +37,25 @@ function createSearchParamsHelper(filterParams) {
   return queryParams.join("&");
 }
 
+function getFiltersFromSearchParams(searchParams) {
+  const filtersFromSearchParams = {};
+
+  for (const [key, value] of searchParams.entries()) {
+    if (value) {
+      filtersFromSearchParams[key] = value.split(",");
+    }
+  }
+
+  return filtersFromSearchParams;
+}
+
+function areFiltersEqual(firstFilter, secondFilter) {
+  return (
+    createSearchParamsHelper(firstFilter) ===
+    createSearchParamsHelper(secondFilter)
+  );
+}
+
 function ShoppingListing() {
   const dispatch = useDispatch();
   const { productList, productDetails } = useSelector(
@@ -50,7 +69,7 @@ function ShoppingListing() {
   const [openDetailsDialog, setOpenDetailsDialog] = useState(false);
   const { toast } = useToast();
 
-  const categorySearchParam = searchParams.get("category");
+  const searchQueryString = searchParams.toString();
 
   function handleSort(value) {
     setSort(value);
@@ -73,6 +92,10 @@ function ShoppingListing() {
         cpyFilters[getSectionId].push(getCurrentOption);
       else cpyFilters[getSectionId].splice(indexOfCurrentOption, 1);
     }
+
+    cpyFilters = Object.fromEntries(
+      Object.entries(cpyFilters).filter(([, value]) => value.length > 0)
+    );
 
     setFilters(cpyFilters);
     sessionStorage.setItem("filters", JSON.stringify(cpyFilters));
@@ -123,13 +146,25 @@ function ShoppingListing() {
 
   useEffect(() => {
     setSort("price-lowtohigh");
-    setFilters(JSON.parse(sessionStorage.getItem("filters")) || {});
-  }, [categorySearchParam]);
+    const filtersFromSearchParams = getFiltersFromSearchParams(
+      new URLSearchParams(searchQueryString)
+    );
+    const nextFilters =
+      Object.keys(filtersFromSearchParams).length > 0
+        ? filtersFromSearchParams
+        : JSON.parse(sessionStorage.getItem("filters")) || {};
+
+    setFilters((currentFilters) =>
+      areFiltersEqual(currentFilters, nextFilters) ? currentFilters : nextFilters
+    );
+  }, [searchQueryString]);
 
   useEffect(() => {
     if (filters && Object.keys(filters).length > 0) {
       const createQueryString = createSearchParamsHelper(filters);
       setSearchParams(new URLSearchParams(createQueryString));
+    } else {
+      setSearchParams(new URLSearchParams());
     }
   }, [filters, setSearchParams]);
 

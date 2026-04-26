@@ -144,6 +144,133 @@ export const shoppingViewHeaderMenuItems = [
   },
 ];
 
+const shopCategoryFilters = {
+  men: { category: ["men"] },
+  women: { category: ["women"] },
+  kids: { category: ["kids"] },
+  footwear: { category: ["footwear"] },
+  accessories: { category: ["accessories"] },
+};
+
+export const shoppingViewCategoryMenuItems = {
+  men: {
+    highlight: "Trending picks for him",
+    sections: [
+      {
+        title: "Shop Men",
+        links: [
+          { label: "All Men", filters: shopCategoryFilters.men },
+          { label: "Shirts & T-Shirts", filters: shopCategoryFilters.men },
+          { label: "Jeans & Trousers", filters: shopCategoryFilters.men },
+          { label: "Sportswear", filters: shopCategoryFilters.men },
+        ],
+      },
+      {
+        title: "Popular Brands",
+        links: [
+          { label: "Nike Men", filters: { ...shopCategoryFilters.men, brand: ["nike"] } },
+          { label: "Adidas Men", filters: { ...shopCategoryFilters.men, brand: ["adidas"] } },
+          { label: "Puma Men", filters: { ...shopCategoryFilters.men, brand: ["puma"] } },
+          { label: "Levi's Men", filters: { ...shopCategoryFilters.men, brand: ["levi"] } },
+        ],
+      },
+    ],
+  },
+  women: {
+    highlight: "Fresh styles for her",
+    sections: [
+      {
+        title: "Shop Women",
+        links: [
+          { label: "All Women", filters: shopCategoryFilters.women },
+          { label: "Dresses", filters: shopCategoryFilters.women },
+          { label: "Tops & Tees", filters: shopCategoryFilters.women },
+          { label: "Ethnic Styles", filters: shopCategoryFilters.women },
+        ],
+      },
+      {
+        title: "Popular Brands",
+        links: [
+          { label: "Zara Women", filters: { ...shopCategoryFilters.women, brand: ["zara"] } },
+          { label: "H&M Women", filters: { ...shopCategoryFilters.women, brand: ["h&m"] } },
+          { label: "Nike Women", filters: { ...shopCategoryFilters.women, brand: ["nike"] } },
+          { label: "Adidas Women", filters: { ...shopCategoryFilters.women, brand: ["adidas"] } },
+        ],
+      },
+    ],
+  },
+  kids: {
+    highlight: "Comfy outfits for kids",
+    sections: [
+      {
+        title: "Shop Kids",
+        links: [
+          { label: "All Kids", filters: shopCategoryFilters.kids },
+          { label: "Boys Clothing", filters: shopCategoryFilters.kids },
+          { label: "Girls Clothing", filters: shopCategoryFilters.kids },
+          { label: "School Essentials", filters: shopCategoryFilters.kids },
+        ],
+      },
+      {
+        title: "Popular Brands",
+        links: [
+          { label: "Nike Kids", filters: { ...shopCategoryFilters.kids, brand: ["nike"] } },
+          { label: "Adidas Kids", filters: { ...shopCategoryFilters.kids, brand: ["adidas"] } },
+          { label: "Puma Kids", filters: { ...shopCategoryFilters.kids, brand: ["puma"] } },
+          { label: "H&M Kids", filters: { ...shopCategoryFilters.kids, brand: ["h&m"] } },
+        ],
+      },
+    ],
+  },
+  footwear: {
+    highlight: "Step into best sellers",
+    sections: [
+      {
+        title: "Shop Footwear",
+        links: [
+          { label: "All Footwear", filters: shopCategoryFilters.footwear },
+          { label: "Sneakers", filters: shopCategoryFilters.footwear },
+          { label: "Sports Shoes", filters: shopCategoryFilters.footwear },
+          { label: "Casual Shoes", filters: shopCategoryFilters.footwear },
+        ],
+      },
+      {
+        title: "Popular Brands",
+        links: [
+          { label: "Nike Footwear", filters: { ...shopCategoryFilters.footwear, brand: ["nike"] } },
+          { label: "Adidas Footwear", filters: { ...shopCategoryFilters.footwear, brand: ["adidas"] } },
+          { label: "Puma Footwear", filters: { ...shopCategoryFilters.footwear, brand: ["puma"] } },
+          { label: "Zara Footwear", filters: { ...shopCategoryFilters.footwear, brand: ["zara"] } },
+        ],
+      },
+    ],
+  },
+  accessories: {
+    highlight: "Finish every look",
+    align: "right",
+    sections: [
+      {
+        title: "Shop Accessories",
+        links: [
+          { label: "All Accessories", filters: shopCategoryFilters.accessories },
+          { label: "Bags & Wallets", filters: shopCategoryFilters.accessories },
+          { label: "Watches", filters: shopCategoryFilters.accessories },
+          { label: "Fashion Add-ons", filters: shopCategoryFilters.accessories },
+        ],
+      },
+      {
+        title: "Popular Brands",
+        links: [
+          { label: "Zara Accessories", filters: { ...shopCategoryFilters.accessories, brand: ["zara"] } },
+          { label: "H&M Accessories", filters: { ...shopCategoryFilters.accessories, brand: ["h&m"] } },
+          { label: "Levi's Accessories", filters: { ...shopCategoryFilters.accessories, brand: ["levi"] } },
+          { label: "Puma Accessories", filters: { ...shopCategoryFilters.accessories, brand: ["puma"] } },
+        ],
+      },
+    ],
+  },
+};
+
 export const categoryOptionsMap = {
   men: "Men",
   women: "Women",

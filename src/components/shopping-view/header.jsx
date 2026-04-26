@@ -1,4 +1,4 @@
-import { LogOut, Menu, Search, ShoppingBag, ShoppingCart, Sparkles, UserCog } from "lucide-react";
+import { ChevronRight, LogOut, Menu, Search, ShoppingBag, ShoppingCart, Sparkles, UserCog } from "lucide-react";
 import {
   Link,
   useLocation,
@@ -8,7 +8,10 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "../ui/sheet";
 import { Button } from "../ui/button";
 import { useDispatch, useSelector } from "react-redux";
-import { shoppingViewHeaderMenuItems } from "@/config";
+import {
+  shoppingViewCategoryMenuItems,
+  shoppingViewHeaderMenuItems,
+} from "@/config";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,42 +27,171 @@ import { useEffect, useState } from "react";
 import { fetchCartItems } from "@/store/shop/cart-slice";
 import { Label } from "../ui/label";
 
-function MenuItems() {
+function buildSearchParams(filters) {
+  return new URLSearchParams(
+    Object.entries(filters)
+      .map(([key, value]) => `${key}=${encodeURIComponent(value.join(","))}`)
+      .join("&")
+  );
+}
+
+function MenuItems({ isMobile = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [, setSearchParams] = useSearchParams();
 
-  function handleNavigate(getCurrentMenuItem) {
+  function handleNavigate(getCurrentMenuItem, filters = null) {
     sessionStorage.removeItem("filters");
-    const currentFilter =
-      getCurrentMenuItem.id !== "home" &&
-        getCurrentMenuItem.id !== "products" &&
-        getCurrentMenuItem.id !== "search"
+    const currentFilter = filters
+      ? Object.entries(filters).reduce((acc, [key, value]) => {
+        acc[key] = Array.isArray(value) ? value : [value];
+        return acc;
+      }, {})
+      : getCurrentMenuItem.id !== "home" &&
+          getCurrentMenuItem.id !== "products" &&
+          getCurrentMenuItem.id !== "search"
         ? {
-          category: [getCurrentMenuItem.id],
-        }
+            category: [getCurrentMenuItem.id],
+          }
         : null;
 
-    sessionStorage.setItem("filters", JSON.stringify(currentFilter));
+    if (currentFilter) {
+      sessionStorage.setItem("filters", JSON.stringify(currentFilter));
+    }
 
-    location.pathname.includes("listing") && currentFilter !== null
-      ? setSearchParams(
-        new URLSearchParams(`?category=${getCurrentMenuItem.id}`)
-      )
-      : navigate(getCurrentMenuItem.path);
+    if (location.pathname.includes("listing")) {
+      if (currentFilter || getCurrentMenuItem.id === "products") {
+        setSearchParams(currentFilter ? buildSearchParams(currentFilter) : new URLSearchParams());
+        return;
+      }
+
+      navigate(getCurrentMenuItem.path);
+      return;
+    }
+
+    navigate(
+      currentFilter
+        ? `${getCurrentMenuItem.path}?${buildSearchParams(currentFilter).toString()}`
+        : getCurrentMenuItem.path
+    );
+  }
+
+  function handleSubcategoryNavigate(menuItem, link) {
+    handleNavigate(menuItem, link.filters);
+  }
+
+  if (isMobile) {
+    return (
+      <nav className="flex flex-col gap-2 lg:mb-0 lg:flex-row lg:items-center lg:gap-1">
+        {shoppingViewHeaderMenuItems.map((menuItem) => {
+          const categoryMenu = shoppingViewCategoryMenuItems[menuItem.id];
+
+          return (
+            <div key={menuItem.id} className="rounded-2xl border border-slate-100 bg-white/70">
+              <Label
+                onClick={() => handleNavigate(menuItem)}
+                className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-bold capitalize text-slate-800"
+              >
+                {menuItem.label}
+                {categoryMenu ? <ChevronRight className="h-4 w-4 text-slate-400" /> : null}
+              </Label>
+              {categoryMenu ? (
+                <div className="grid gap-4 border-t border-slate-100 px-4 py-3">
+                  {categoryMenu.sections.map((section) => (
+                    <div key={section.title}>
+                      <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+                        {section.title}
+                      </p>
+                      <div className="mt-2 grid gap-2">
+                        {section.links.map((link) => (
+                          <button
+                            key={link.label}
+                            type="button"
+                            onClick={() => handleSubcategoryNavigate(menuItem, link)}
+                            className="text-left text-sm font-semibold text-slate-600"
+                          >
+                            {link.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </nav>
+    );
   }
 
   return (
     <nav className="flex flex-col gap-2 lg:mb-0 lg:flex-row lg:items-center lg:gap-1">
-      {shoppingViewHeaderMenuItems.map((menuItem) => (
-        <Label
-          onClick={() => handleNavigate(menuItem)}
-          className="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold capitalize text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
-          key={menuItem.id}
-        >
-          {menuItem.label}
-        </Label>
-      ))}
+      {shoppingViewHeaderMenuItems.map((menuItem) => {
+        const categoryMenu = shoppingViewCategoryMenuItems[menuItem.id];
+        const flyoutAlignment =
+          categoryMenu?.align === "right"
+            ? "right-0"
+            : "left-1/2 -translate-x-1/2";
+
+        return (
+          <div
+            key={menuItem.id}
+            className="group relative"
+          >
+            <Label
+              onClick={() => handleNavigate(menuItem)}
+              className="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold capitalize text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
+            >
+              {menuItem.label}
+            </Label>
+            {categoryMenu ? (
+              <div
+                className={`invisible absolute ${flyoutAlignment} top-full z-50 w-[680px] pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100`}
+              >
+                <div className="rounded-[2rem] border border-white/80 bg-white p-6 shadow-2xl shadow-slate-900/15">
+                  <div className="grid grid-cols-[0.8fr_1.2fr] gap-6">
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate(menuItem)}
+                      className="rounded-3xl bg-slate-950 p-5 text-left text-white transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-900/20"
+                    >
+                      <span className="text-xs font-bold uppercase tracking-[0.25em] text-blue-200">
+                        Shop by category
+                      </span>
+                      <span className="mt-3 block text-3xl font-black">{menuItem.label}</span>
+                      <span className="mt-3 block text-sm font-medium text-slate-300">
+                        {categoryMenu.highlight}
+                      </span>
+                    </button>
+                    <div className="grid grid-cols-2 gap-5">
+                      {categoryMenu.sections.map((section) => (
+                        <div key={section.title}>
+                          <p className="px-2 text-xs font-black uppercase tracking-[0.25em] text-slate-400">
+                            {section.title}
+                          </p>
+                          <div className="mt-3 grid gap-1">
+                            {section.links.map((link) => (
+                              <button
+                                key={link.label}
+                                type="button"
+                                onClick={() => handleSubcategoryNavigate(menuItem, link)}
+                                className="rounded-2xl px-3 py-2 text-left text-sm font-bold text-slate-700 transition hover:bg-blue-50 hover:text-blue-700"
+                              >
+                                {link.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -167,7 +299,7 @@ function ShoppingHeader() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-full max-w-xs bg-white/95">
-            <MenuItems />
+            <MenuItems isMobile />
             <HeaderRightContent />
           </SheetContent>
         </Sheet>
